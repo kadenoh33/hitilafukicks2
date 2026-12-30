@@ -23,7 +23,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const addToCartButtons = document.querySelectorAll(
     ".shoe-card .add-to-cart-btn",
   );
+  const shoeSizes = new WeakMap();
   let selectedProduct = null;
+
+  shoeCards.forEach((card) => {
+    const sizesText = Array.from(card.childNodes).find(
+      (node) =>
+        node.nodeType === Node.TEXT_NODE && /\bsizes\b/i.test(node.textContent),
+    );
+    const sizes = sizesText && sizesText.textContent.match(/\d+/g);
+
+    if (sizesText && sizes) {
+      shoeSizes.set(card, sizes);
+      sizesText.remove();
+    }
+  });
 
   function formatPrice(price) {
     return new Intl.NumberFormat("en-US", {
@@ -92,14 +106,9 @@ document.addEventListener("DOMContentLoaded", () => {
       Array.from(card.querySelectorAll("p")).find((paragraph) =>
         /\bprice\b/i.test(paragraph.textContent),
       );
-    const sizeTextNode =
-      card &&
-      Array.from(card.childNodes).find(
-        (node) => node.nodeType === 3 && /\bsizes\b/i.test(node.textContent),
-      );
     const priceMatch =
       priceElement && priceElement.textContent.match(/[\d,]+(?:\.\d+)?/);
-    const sizes = sizeTextNode && sizeTextNode.textContent.match(/\d+/g);
+    const sizes = card && shoeSizes.get(card);
 
     if (!nameElement || !imageElement || !priceMatch || !sizes) {
       console.error(
