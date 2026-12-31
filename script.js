@@ -19,6 +19,32 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalAddToCartButton = document.getElementById("modal-add-to-cart");
   const searchInput = document.getElementById("search-input");
   const filterButtons = document.querySelectorAll(".filter-btn");
+  const shoeGrid = document.querySelector(".shoe-grid");
+  const adultShoeCards = Array.from(
+    shoeGrid.querySelectorAll(".shoe-card"),
+  ).filter((card) => card.getAttribute("data-category") !== "kids");
+
+  adultShoeCards.forEach((card) => {
+    const kidsCard = card.cloneNode(true);
+    const name = kidsCard.querySelector("h2");
+    const sizesText = Array.from(kidsCard.childNodes).find(
+      (node) =>
+        node.nodeType === Node.TEXT_NODE && /\bsizes\b/i.test(node.textContent),
+    );
+
+    if (!name || !sizesText) {
+      console.error(
+        "Could not create a kids listing: the shoe name or sizes are missing.",
+      );
+      return;
+    }
+
+    kidsCard.setAttribute("data-category", "kids");
+    name.textContent = `${name.textContent.trim()} (Kids)`;
+    sizesText.textContent = "\n        sizes 30,31,32,33,34\n      ";
+    shoeGrid.append(kidsCard);
+  });
+
   const shoeCards = document.querySelectorAll(".shoe-card");
   const addToCartButtons = document.querySelectorAll(
     ".shoe-card .add-to-cart-btn",
@@ -94,6 +120,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function setModalOpen(modal, isOpen) {
+    if (!isOpen && modal.contains(document.activeElement)) {
+      cartButton.focus();
+    }
     modal.style.display = isOpen ? "flex" : "none";
     modal.setAttribute("aria-hidden", String(!isOpen));
   }
